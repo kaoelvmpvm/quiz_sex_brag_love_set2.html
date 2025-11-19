@@ -1,0 +1,483 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>「不需炫耀、不是比較」小測驗（題組二）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5f5f5;
+    }
+
+    .quiz-container {
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 16px;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 1.4rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      margin: 0 0 16px 0;
+      font-size: 0.9rem;
+      color: #666;
+      text-align: center;
+    }
+
+    .progress {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .question {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .options {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-btn {
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      background: #fafafa;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .option-label {
+      font-weight: 600;
+      color: #555;
+      flex-shrink: 0;
+    }
+
+    .option-text {
+      flex: 1;
+      color: #333;
+    }
+
+    .option-btn:hover:not(.disabled) {
+      background: #f0f7ff;
+      border-color: #c5ddff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .option-btn.disabled {
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    .option-btn.correct {
+      background: #e6f6ec;
+      border-color: #5cb85c;
+    }
+
+    .option-btn.incorrect {
+      background: #fdecea;
+      border-color: #f0a19a;
+    }
+
+    .feedback {
+      min-height: 40px;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    .feedback-message {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .feedback-message.correct {
+      color: #3c763d;
+    }
+
+    .feedback-message.incorrect {
+      color: #a94442;
+    }
+
+    .feedback-detail {
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .next-btn, .restart-btn {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .next-btn {
+      background: #3b82f6;
+      color: #ffffff;
+    }
+
+    .next-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .next-btn:not(:disabled):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+    }
+
+    .restart-btn {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .restart-btn:hover {
+      background: #d1d5db;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .summary {
+      display: none;
+      text-align: center;
+    }
+
+    .summary-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .summary-stats {
+      margin-bottom: 12px;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>「不需炫耀、不是比較」小測驗（題組二）</h1>
+    <p class="subtitle">從情境中判斷性炫耀與不健康愛情觀的樣貌，練習用比較成熟的方式看待關係與自己。</p>
+
+    <!-- 測驗區 -->
+    <div id="quiz-area">
+      <div class="progress" id="progress"></div>
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="footer">
+        <div></div>
+        <button id="next-btn" class="next-btn" disabled>下一題 ▶</button>
+      </div>
+    </div>
+
+    <!-- 結果區 -->
+    <div id="summary-area" class="summary">
+      <div class="summary-title">本題組作答完成！</div>
+      <div class="summary-stats" id="summary-stats"></div>
+      <button id="restart-btn" class="restart-btn">再玩一次這一組</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== 題組二：性炫耀與愛情觀 =====
+    const questions = [
+      {
+        text: "1. 雄哥的行為\n雄哥在社群聊天室裡說自己「昨晚太累了…懂嗎?!」，還暗示其他人「自己趕一下進度」。根據懶人包，雄哥的這種行為屬於哪一種「性炫耀」形式？",
+        options: [
+          "道具當證據。",
+          "吹牛大王。",
+          "上網曬曖昧。",
+          "硬裝老司機。"
+        ],
+        correctIndex: 2,
+        explanation: "在社群上用曖昧、暗示的文字或貼圖，讓別人自己去聯想，這就屬於「上網曬曖昧」的性炫耀形式。看似開玩笑，其實是在用性話題博關注。"
+      },
+      {
+        text: "2. 小白的反應\n小白看到雄哥在社群上炫耀「經驗值」，感到自己壓力很大，心想：「別人都有『經驗值』了，我是不是也該衝一波…」根據懶人包的內容，小白的這個想法忽略了什麼事實？",
+        options: [
+          "性經驗多寡與成熟度無關。",
+          "性經驗是個人選擇，不應被比較。",
+          "同儕間的性經驗活躍度，往往被高估。",
+          "性經驗是戀愛中不可避免的過程。"
+        ],
+        correctIndex: 2,
+        explanation: "研究顯示，大家常以為「身邊的人都很活躍」，但實際上多半被誇大或是少數人的行為。若把這種錯誤印象當成壓力來源，反而容易做出違背自己意願的選擇。"
+      },
+      {
+        text: "3. 丸妹和正子的看法\n丸妹和正子看到雄哥炫耀性經驗，覺得他「幼稚且無知」。懶人包中提到，這種「性炫耀」行為會對自己的人際關係帶來什麼影響？",
+        options: [
+          "讓自己看起來更成熟，更受歡迎。",
+          "獲得同儕的肯定與羨慕。",
+          "損害人際信任，讓人覺得愛吹牛。",
+          "讓自己變成群體中的領導者。"
+        ],
+        correctIndex: 2,
+        explanation: "當一個人習慣用誇大、含糊的性話題來博眼球，別人容易覺得他浮誇、不可靠，長期下來會損害同學對他的信任感。"
+      },
+      {
+        text: "4. 對人格發展的影響\n懶人包中說，當有人把性經驗當作炫耀的資本時，會對「自己」的人格發展產生不良影響。請問，這種行為會帶來什麼問題？",
+        options: [
+          "讓自我價值建立在「性經驗」上，變成「物品」。",
+          "讓人更懂得尊重與同理他人。",
+          "帶來真實的快樂與滿足感。",
+          "讓人更懂得獨立思考與判斷。"
+        ],
+        correctIndex: 0,
+        explanation: "若把「有沒有性經驗」當成評價自己的核心標準，就等於把自己當成可以拿來交換與比較的物品，而不是有感受、有價值的完整個體。這會扭曲自我價值感。"
+      },
+      {
+        text: "5. 親密關係中的信任危機\n小惠的男友總愛在朋友面前吹噓他們親密的細節，這讓小惠覺得很受傷，因為她認為這是兩人之間私密的秘密。根據懶人包，男友的行為會對他們的「親密關係」造成什麼影響？",
+        options: [
+          "讓兩人關係更親密，增加彼此信任。",
+          "讓這段感情更有趣，增添樂趣。",
+          "讓彼此更懂得溝通與協商。",
+          "信任、尊重感直接歸零，關係變得「空心」。"
+        ],
+        correctIndex: 3,
+        explanation: "把另一半的隱私當成笑話或炫耀話題，會讓對方覺得被出賣，信任與安全感下降，關係只剩表面形式，內在變得「空心」。"
+      },
+      {
+        text: "6. 性作為「愛的證明」\n小明為了證明對女友的愛，向女友提出發生性行為的要求。根據懶人包，將「性」視為「愛情的證明」是哪一種不健康的觀念？",
+        options: [
+          "這是愛情中必經的過程。",
+          "這是一種性別刻板印象。",
+          "這是一種愛情KPI的展現。",
+          "這是一種成熟的表現。"
+        ],
+        correctIndex: 2,
+        explanation: "把性當成「KPI」來驗收愛情，把是否發生性行為變成打勾的指標，會讓兩人忽略彼此的準備度、感受與同意，變成用行為換分數的交易。"
+      },
+      {
+        text: "7. 真正的「轉大人」\n根據懶人包，真正的「轉大人」裝備，指的是什麼？",
+        options: [
+          "擁有豐富的性經驗，證明自己成熟。",
+          "敢於追求刺激和慾望，不顧後果。",
+          "擁有獨立思考的能力，不會輕易跟風。",
+          "在社群上擁有高人氣與按讚數。"
+        ],
+        correctIndex: 2,
+        explanation: "真正的「轉大人」不是用年齡或經驗數量來算，而是能夠獨立思考、辨別壓力與風險，不會因為別人怎麼做就跟著衝。"
+      },
+      {
+        text: "8. 將愛情視為「交易」\n小安的女友要求他在社群上多發合照，不然就是「不夠愛她」。根據懶人包，女友的行為屬於哪一種愛情觀念？",
+        options: [
+          "將愛情視為一場「交易」。",
+          "將愛情視為一種「選擇」。",
+          "將愛情視為一種「責任」。",
+          "將愛情視為一種「考驗」。"
+        ],
+        correctIndex: 0,
+        explanation: "把「做某件事」和「是否愛我」直接綁在一起，用行為來換取安全感，這就像在做交易，而不是在經營一段互相理解與尊重的關係。"
+      },
+      {
+        text: "9. 「性，不是愛的證明題」的核心觀念\n懶人包中提到「性，不是愛的證明題」。這句話最想傳達的觀念是什麼？",
+        options: [
+          "性經驗越多，越能證明自己愛對方。",
+          "性應該作為一種自主的選擇，而不是用來驗證愛情。",
+          "性是愛情中唯一重要的東西。",
+          "性是愛情的最終目標。"
+        ],
+        correctIndex: 1,
+        explanation: "性行為應該建立在雙方都願意、都準備好，而且了解風險與責任的前提上，是一種自主選擇，而不是用來檢測或證明彼此愛不愛。"
+      },
+      {
+        text: "10. 小敏的選擇\n小敏和男友交往一年後，男友開始暗示希望有更進一步的關係，但小敏覺得自己還沒準備好。根據懶人包，小敏最應該怎麼做？",
+        options: [
+          "為了男友，答應他的要求。",
+          "向男友坦誠說「我還沒準備好」。",
+          "保持沉默，讓男友自己猜測她的想法。",
+          "將兩人的關係告訴朋友，讓朋友來幫忙決定。"
+        ],
+        correctIndex: 1,
+        explanation: "在關係裡清楚表達自己的感受與界線，是很重要的能力。坦白說出「我還沒準備好」，是對自己負責，也是一種成熟的溝通方式。"
+      }
+    ];
+
+    // ===== 主要程式邏輯 =====
+    let currentIndex = 0;
+    let correctCount = 0;
+    let answered = false;
+
+    const progressEl = document.getElementById("progress");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("next-btn");
+    const quizArea = document.getElementById("quiz-area");
+    const summaryArea = document.getElementById("summary-area");
+    const summaryStatsEl = document.getElementById("summary-stats");
+    const restartBtn = document.getElementById("restart-btn");
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      answered = false;
+      nextBtn.disabled = true;
+      feedbackEl.innerHTML = "";
+
+      progressEl.textContent = `第 ${currentIndex + 1} 題，共 ${questions.length} 題`;
+      questionEl.innerHTML = q.text.replace(/\n/g, "<br>");
+
+      optionsEl.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.dataset.index = idx;
+
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "option-label";
+        labelSpan.textContent = labels[idx] + ".";
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "option-text";
+        textSpan.textContent = opt;
+
+        btn.appendChild(labelSpan);
+        btn.appendChild(textSpan);
+
+        btn.addEventListener("click", () => handleAnswer(idx));
+        optionsEl.appendChild(btn);
+      });
+
+      if (currentIndex === questions.length - 1) {
+        nextBtn.textContent = "看結果 ▶";
+      } else {
+        nextBtn.textContent = "下一題 ▶";
+      }
+    }
+
+    function handleAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentIndex];
+      const buttons = optionsEl.querySelectorAll(".option-btn");
+      buttons.forEach(btn => {
+        btn.classList.add("disabled");
+        const idx = Number(btn.dataset.index);
+        if (idx === q.correctIndex) {
+          btn.classList.add("correct");
+        }
+      });
+
+      const selectedBtn = optionsEl.querySelector(`.option-btn[data-index="${selectedIndex}"]`);
+
+      const isCorrect = selectedIndex === q.correctIndex;
+      if (isCorrect) {
+        correctCount += 1;
+        selectedBtn.classList.add("correct");
+      } else {
+        selectedBtn.classList.add("incorrect");
+      }
+
+      const msg = document.createElement("div");
+      msg.className = "feedback-message " + (isCorrect ? "correct" : "incorrect");
+      msg.textContent = isCorrect ? "✓ 回答正確！" : "✗ 回答不正確。";
+
+      const detail = document.createElement("div");
+      detail.className = "feedback-detail";
+      detail.textContent = q.explanation;
+
+      feedbackEl.innerHTML = "";
+      feedbackEl.appendChild(msg);
+      feedbackEl.appendChild(detail);
+
+      nextBtn.disabled = false;
+    }
+
+    function showSummary() {
+      const total = questions.length;
+      const wrong = total - correctCount;
+      const rate = Math.round((correctCount / total) * 100);
+
+      quizArea.classList.add("hidden");
+      summaryArea.style.display = "block";
+
+      summaryStatsEl.innerHTML =
+        `本題組共 ${total} 題，你答對 <strong>${correctCount}</strong> 題，` +
+        `答錯 <strong>${wrong}</strong> 題，正確率約為 <strong>${rate}%</strong>。<br>` +
+        (rate === 100
+          ? "你的觀念非常清楚，對性炫耀與愛情中的界線有很成熟的理解！"
+          : rate >= 70
+          ? "表現很不錯，可以再回頭看看做錯的題目，想一想自己在關係中會怎麼做選擇。"
+          : "不用氣餒，這些題目都是在練習思考，建議再翻翻懶人包或和老師、同學討論觀念。");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    });
+
+    restartBtn.addEventListener("click", () => {
+      currentIndex = 0;
+      correctCount = 0;
+      summaryArea.style.display = "none";
+      quizArea.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    // 初始化
+    renderQuestion();
+  </script>
+</body>
+</html>
